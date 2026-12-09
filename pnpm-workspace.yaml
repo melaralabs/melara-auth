@@ -1,0 +1,8 @@
+packages:
+  - '.'
+
+autoInstallPeers: false
+
+onlyBuiltDependencies:
+  - '@biomejs/biome'
+  - esbuild
