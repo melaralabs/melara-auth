@@ -1,6 +1,13 @@
 import type { CSSProperties } from 'react';
 
 export type MelaraScaleTheme = 'light' | 'dark' | 'auto';
+export type MelaraButtonVariant =
+  | 'default'
+  | 'minimal'
+  | 'branded'
+  | 'icon'
+  | 'brand-light'
+  | 'brand-dark';
 
 interface MelaraThemeTokens {
   readonly surface: string;
@@ -27,6 +34,10 @@ export const MELARA_SCALE = {
   },
   stroke: {
     hairline: '1px',
+    none: '0',
+  },
+  surface: {
+    transparent: 'transparent',
   },
   opacity: {
     interactive: 1,

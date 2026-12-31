@@ -16,8 +16,9 @@ import { MelaraAuthConfigError } from '../errors';
 import { errorMessage, type MelaraAuthUiLabels, resolveUiLabels } from '../locales';
 import { buildLoginHref, normalizeBasePath } from '../paths';
 import type { MelaraUser } from '../types';
-import { MELARA_SCALE, type MelaraScaleTheme } from './scale';
+import { MELARA_SCALE, type MelaraButtonVariant, type MelaraScaleTheme } from './scale';
 
+export type { MelaraButtonVariant };
 export type MelaraButtonTheme = MelaraScaleTheme;
 export type MelaraAuthStatus = 'loading' | 'authenticated' | 'unauthenticated';
 
@@ -56,6 +57,7 @@ export interface MelaraAuthProviderProps {
 
 export interface SignInWithMelaraButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   readonly theme?: MelaraButtonTheme;
+  readonly variant?: MelaraButtonVariant;
   readonly returnTo?: string;
   readonly loginPath?: string;
   readonly labels?: Partial<MelaraAuthUiLabels>;
@@ -358,6 +360,7 @@ function MelaraMonochromeMark(props: {
 export function SignInWithMelaraButton(props: SignInWithMelaraButtonProps): ReactNode {
   const {
     theme = 'auto',
+    variant = 'default',
     returnTo,
     loginPath,
     labels: propLabels,
@@ -381,7 +384,28 @@ export function SignInWithMelaraButton(props: SignInWithMelaraButtonProps): Reac
     [ctx, propLabels],
   );
 
-  const tokens = MELARA_SCALE.themes[theme];
+  const isIcon = variant === 'icon';
+  const tokens =
+    variant === 'brand-light'
+      ? MELARA_SCALE.themes.light
+      : variant === 'brand-dark'
+        ? MELARA_SCALE.themes.dark
+        : MELARA_SCALE.themes[theme];
+  const isBrandedFill =
+    variant === 'branded' || variant === 'brand-light' || variant === 'brand-dark';
+  const backgroundColor =
+    variant === 'minimal'
+      ? MELARA_SCALE.surface.transparent
+      : isBrandedFill
+        ? tokens.markTile
+        : tokens.surface;
+  const color = isBrandedFill ? tokens.markGlyph : tokens.ink;
+  const border =
+    variant === 'minimal' || isBrandedFill
+      ? `${MELARA_SCALE.stroke.none} solid ${MELARA_SCALE.surface.transparent}`
+      : `${MELARA_SCALE.stroke.hairline} solid ${tokens.border}`;
+  const markTileColor = isBrandedFill ? tokens.markGlyph : tokens.markTile;
+  const markGlyphColor = isBrandedFill ? tokens.markTile : tokens.markGlyph;
   const isDisabled = Boolean(disabled || loading);
 
   const buttonStyle: CSSProperties = {
@@ -390,12 +414,13 @@ export function SignInWithMelaraButton(props: SignInWithMelaraButtonProps): Reac
     justifyContent: 'center',
     gap: MELARA_SCALE.space.xs,
     minHeight: MELARA_SCALE.size.controlHeight,
-    paddingInline: MELARA_SCALE.space.md,
+    ...(isIcon ? { width: MELARA_SCALE.size.controlHeight } : undefined),
+    paddingInline: isIcon ? MELARA_SCALE.stroke.none : MELARA_SCALE.space.md,
     paddingBlock: MELARA_SCALE.space.xs,
     borderRadius: MELARA_SCALE.radius.control,
-    border: `${MELARA_SCALE.stroke.hairline} solid ${tokens.border}`,
-    backgroundColor: tokens.surface,
-    color: tokens.ink,
+    border,
+    backgroundColor,
+    color,
     colorScheme: tokens.colorScheme,
     fontFamily: MELARA_SCALE.typography.family,
     fontSize: MELARA_SCALE.typography.bodySize,
@@ -412,7 +437,23 @@ export function SignInWithMelaraButton(props: SignInWithMelaraButtonProps): Reac
       {...restButtonProps}
       type={type}
       disabled={isDisabled}
-      data-melara-theme={theme}
+      aria-label={
+        restButtonProps['aria-label'] ??
+        (isIcon
+          ? loading
+            ? mergedLabels.signingInButton
+            : mergedLabels.signInButton
+          : undefined)
+      }
+      aria-busy={loading ? true : undefined}
+      data-melara-theme={
+        variant === 'brand-light'
+          ? 'light'
+          : variant === 'brand-dark'
+            ? 'dark'
+            : theme
+      }
+      data-melara-variant={variant}
       data-loading={loading ? '' : undefined}
       style={buttonStyle}
       onClick={(event) => {
@@ -434,12 +475,15 @@ export function SignInWithMelaraButton(props: SignInWithMelaraButtonProps): Reac
         ctx.signIn(returnTo);
       }}
     >
-      {children ?? (
-        <>
-          <MelaraMonochromeMark tileColor={tokens.markTile} glyphColor={tokens.markGlyph} />
-          <span>{loading ? mergedLabels.signingInButton : mergedLabels.signInButton}</span>
-        </>
-      )}
+      {children ??
+        (isIcon ? (
+          <MelaraMonochromeMark tileColor={markTileColor} glyphColor={markGlyphColor} />
+        ) : (
+          <>
+            <MelaraMonochromeMark tileColor={markTileColor} glyphColor={markGlyphColor} />
+            <span>{loading ? mergedLabels.signingInButton : mergedLabels.signInButton}</span>
+          </>
+        ))}
     </button>
   );
 }

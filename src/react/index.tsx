@@ -17,6 +17,7 @@ export {
   type MelaraAuthStatus,
   type MelaraAuthStatusValue,
   type MelaraButtonTheme,
+  type MelaraButtonVariant,
   SignInWithMelaraButton,
   type SignInWithMelaraButtonProps,
   useMelaraAuth,
